@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f4f6f9">
+<title>النظام القانوني الذكي: عرض للمستثمرين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6f9; --panel:#e6ebf2; --rule:rgba(30,58,95,.18); --line:#1e3a5f;
+    --accent:#1e3a5f; --accent-2:#c9a24a; --text:#0f1b2d; --muted:#4f5f75;
+    --sans:'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+    --ease:cubic-bezier(.2,.7,.1,1);
+    --pad:clamp(20px,5vw,72px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit}
+
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.6;
+    background-image:linear-gradient(to left, rgba(30,58,95,.07) 1px, transparent 1px),linear-gradient(to bottom, rgba(30,58,95,.07) 1px, transparent 1px);
+    background-size:96px 96px;mask-image:radial-gradient(ellipse at 50% 40%, #000 30%, transparent 85%);-webkit-mask-image:radial-gradient(ellipse at 50% 40%, #000 30%, transparent 85%)}
+
+  .deck{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  .topbar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px var(--pad);border-bottom:1px solid var(--rule);font-size:15px;color:var(--muted);background:rgba(244,246,249,.9);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .topbar .brand{color:var(--text);font-weight:600;font-size:17px}
+  .topbar .tools{display:flex;gap:6px;align-items:center}
+  .topbar button{background:none;border:0;cursor:pointer;padding:8px 6px;font-size:15px;border-bottom:2px solid transparent;min-height:40px}
+  .topbar button:hover,.topbar button:focus-visible{border-bottom-color:var(--accent);color:var(--accent);outline:none}
+
+  .progress{position:relative;z-index:2;height:3px;background:var(--panel)}
+  .progress span{display:block;height:100%;width:0;background:linear-gradient(270deg,var(--accent),var(--accent-2));transition:width .6s var(--ease)}
+
+  .stage{flex:1;position:relative;overflow:hidden}
+  .stage::after{content:"";position:absolute;top:0;inset-inline-start:-40%;width:40%;height:2px;z-index:5;pointer-events:none;background:linear-gradient(90deg,transparent,var(--accent-2),transparent);opacity:0}
+  .stage.sweep::after{animation:sweep .9s var(--ease)}
+  @keyframes sweep{0%{inset-inline-start:-40%;opacity:1}100%{inset-inline-start:110%;opacity:0}}
+
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;padding:clamp(24px,6vh,80px) var(--pad);overflow:auto;-webkit-overflow-scrolling:touch;--sx:1;z-index:1}
+  .slide.active{display:flex;z-index:2}
+  .slide.leaving{display:flex;z-index:1;pointer-events:none;animation:outS .45s var(--ease) forwards}
+  .slide.entering{animation:inS 1s var(--ease) both}
+  @keyframes inS{from{opacity:0;transform:translate3d(calc(var(--sx) * -8vw),0,0) scale(.97);filter:blur(10px)}55%{filter:blur(0)}to{opacity:1;transform:none;filter:none}}
+  @keyframes outS{to{opacity:0;transform:translate3d(calc(var(--sx) * 6vw),0,0) scale(.98);filter:blur(8px)}}
+  .slide .inner{max-width:1180px;width:100%;margin:auto;padding-block:8px}
+  .reveal{opacity:0;transform:translate3d(0,12px,0);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+  .slide.active .reveal{opacity:1;transform:none;transition-delay:calc(var(--d,0) * 90ms + 120ms)}
+
+  .kicker{display:flex;align-items:center;gap:14px;font-size:clamp(18px,1.8vw,24px);font-weight:600;color:var(--accent);margin-bottom:22px}
+  .kicker::before{content:"";width:44px;height:3px;background:var(--accent-2);flex:none}
+  h1{font-weight:700;font-size:clamp(46px,9vw,112px);line-height:1.2;color:var(--text)}
+  h2{font-weight:600;font-size:clamp(28px,4.4vw,56px);line-height:1.3;margin-bottom:22px;max-width:30ch}
+  h3{font-weight:600;font-size:clamp(20px,2.2vw,26px);line-height:1.4;margin-bottom:8px}
+  p{font-size:clamp(16px,1.6vw,20px);line-height:1.9;color:var(--muted);max-width:60ch}
+  .lead{font-size:clamp(18px,2vw,24px);line-height:1.8;color:var(--text);max-width:52ch}
+  .small{font-size:15px;color:var(--muted);margin-top:28px;line-height:1.8}
+
+  .grid{display:grid;gap:clamp(16px,2.6vw,36px);margin-top:clamp(22px,4vh,40px)}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+  .g5{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+  .item{position:relative;border-top:2px solid var(--line);padding-top:18px}
+  .item p{font-size:clamp(15px,1.4vw,18px)}
+  .item .idx{font-size:15px;color:var(--accent-2);font-weight:600;display:block;margin-bottom:12px}
+  .figure{font-weight:700;font-size:clamp(64px,10vw,132px);line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+  .figure-label{font-size:18px;color:var(--muted);margin-top:12px;max-width:30ch}
+  .step-n{font-weight:700;font-size:56px;line-height:1;color:var(--accent-2)}
+
+  /* Flow diagram (how it works) */
+  .flow{position:relative;display:flex;align-items:stretch;gap:0;margin-top:clamp(26px,4vh,44px);counter-reset:s}
+  .flow .box{flex:1;background:#fff;border:1px solid var(--rule);padding:clamp(16px,2.2vw,26px);position:relative}
+  .flow .box + .box::before{content:"";position:absolute;top:50%;inset-inline-start:-14px;width:14px;height:2px;background:var(--accent)}
+  .flow .box h3{margin-bottom:10px}
+
+  /* Figure bar (scope) */
+  .scope{margin-top:clamp(26px,4vh,40px);display:grid;gap:14px;max-width:820px}
+  .scope .row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:18px;background:#fff;border:1px solid var(--rule);padding:16px 20px}
+  .scope .row span{font-size:17px}
+  .scope .row .dot{width:12px;height:12px;background:var(--accent);border-radius:50%}
+
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,64px);align-items:center;margin-top:clamp(20px,3vh,36px)}
+  .panel{background:#fff;border:1px solid var(--rule);padding:clamp(20px,2.6vw,32px)}
+  .panel .label{font-size:15px;color:var(--accent-2);font-weight:600;margin-bottom:12px}
+
+  .controls{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px var(--pad);border-top:1px solid var(--rule);background:rgba(244,246,249,.92)}
+  .controls button{background:none;border:1px solid rgba(30,58,95,.3);font-size:16px;padding:0 18px;min-height:48px;min-width:120px;cursor:pointer;transition:border-color .25s,color .25s}
+  .controls button:hover,.controls button:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+  .controls button:disabled{opacity:.35;cursor:default}
+  .counter{font-size:15px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  .index{position:fixed;z-index:20;top:0;bottom:0;inset-inline-start:0;width:min(400px,92vw);background:var(--bg);border-inline-end:1px solid var(--rule);padding:clamp(20px,3vw,30px);transform:translate3d(105%,0,0);transition:transform .45s var(--ease);overflow:auto;padding-top:calc(20px + env(safe-area-inset-top))}
+  html[dir="rtl"] .index{transform:translate3d(105%,0,0)}
+  .index.open{transform:none}
+  .index-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+  .index-head span{font-size:18px;font-weight:600}
+  .index-head button{background:none;border:0;font-size:16px;cursor:pointer;color:var(--accent);padding:8px;min-height:44px}
+  .index ol{list-style:none}
+  .index li button{width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--rule);padding:14px 0;font-size:17px;cursor:pointer;display:flex;gap:14px;align-items:baseline;min-height:52px}
+  .index li .n{color:var(--accent-2);font-weight:600;min-width:28px;font-size:14px}
+  .index li button:hover,.index li button:focus-visible,.index li button.current{color:var(--accent);outline:none}
+  .index .keys{margin-top:24px;font-size:14px;color:var(--muted);line-height:2}
+  .scrim{position:fixed;inset:0;z-index:19;background:rgba(15,27,45,.3);opacity:0;pointer-events:none;transition:opacity .45s var(--ease)}
+  .scrim.open{opacity:1;pointer-events:auto}
+
+  /* Desktop: size everything by screen height so each slide fits without scrolling */
+  @media (min-width:721px){
+    .slide{padding-top:min(48px,4.5vh);padding-bottom:min(48px,4.5vh)}
+    h1{font-size:min(9vw,16vh)}
+    h2{font-size:clamp(26px,min(4.2vw,6.4vh),54px);margin-bottom:min(22px,3vh);max-width:34ch}
+    h3{font-size:clamp(18px,min(2vw,3.3vh),26px);margin-bottom:6px}
+    p{font-size:clamp(15px,min(1.5vw,2.3vh),19px);line-height:1.7}
+    .lead{font-size:clamp(17px,min(1.8vw,2.9vh),24px)}
+    .kicker{margin-bottom:min(18px,2.6vh);font-size:clamp(17px,min(1.6vw,2.8vh),24px)}
+    .grid{margin-top:min(36px,4.6vh);gap:min(28px,3.6vh)}
+    .item{padding-top:min(14px,2vh)}
+    .item .idx{margin-bottom:min(8px,1.2vh)}
+    .item p{font-size:clamp(14px,min(1.3vw,2vh),17px)}
+    .figure{font-size:clamp(60px,min(10vw,22vh),132px)}
+    .step-n{font-size:min(56px,8vh)}
+    .flow{margin-top:min(30px,4.6vh)}
+    .flow .box{padding:min(20px,3vh)}
+    .scope{margin-top:min(26px,3.8vh);gap:min(10px,1.6vh)}
+    .scope .row{padding:min(12px,1.8vh) 18px}
+    .split{margin-top:min(22px,3.4vh)}
+    .panel{padding:min(22px,3.2vh)}
+    .small{margin-top:min(20px,2.8vh)}
+  }
+  @media (max-width:720px){
+    .topbar .hide-sm{display:none}
+    .split{grid-template-columns:1fr}
+    .flow{flex-direction:column;gap:14px}
+    .flow .box + .box::before{display:none}
+    .scope .row{grid-template-columns:1fr}
+    .controls button{min-width:0;padding:0 14px;font-size:15px}
+    .index{width:100%;max-width:100%;border:0}
+    .slide{padding-top:20px;justify-content:flex-start}
+    .slide .inner{padding-top:6vh}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .reveal{opacity:1;transform:none}
+  }
+  @media print{
+    @page{size:297mm 167mm;margin:0}
+    html,body{overflow:visible;height:auto;background:#fff}
+    body::before,.topbar,.controls,.index,.scrim,.progress,.stage::after{display:none!important}
+    .deck{position:static}
+    .stage{overflow:visible}
+    .slide{display:flex!important;position:relative;inset:auto;height:167mm;width:297mm;page-break-after:always;padding:18mm 22mm;animation:none}
+    .reveal{opacity:1!important;transform:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+  <header class="topbar">
+    <button id="openIndex" aria-controls="index" aria-expanded="false">الفهرس</button>
+    <span class="brand">النظام القانوني الذكي</span>
+    <div class="tools">
+      <button id="printBtn" class="hide-sm">حفظ كملف PDF</button>
+    </div>
+  </header>
+  <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+  <main class="stage" id="stage"></main>
+  <nav class="controls" aria-label="أدوات التنقل بين الشرائح">
+    <button id="prev" aria-label="الشريحة السابقة"><span>→</span> السابق</button>
+    <span class="counter" id="counter"></span>
+    <button id="next" aria-label="الشريحة التالية">التالي <span>←</span></button>
+  </nav>
+</div>
+
+<aside class="index" id="index" aria-label="فهرس الشرائح">
+  <div class="index-head"><span>الفهرس</span><button id="closeIndex">إغلاق</button></div>
+  <ol id="indexList"></ol>
+  <div class="keys">← التالي · → السابق<br>I لفتح الفهرس · Esc للإغلاق<br>اسحب بإصبعك على الشاشات اللمسية</div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<script>
+const SLIDES = [
+  { nav:'العنوان', html:`
+    <div class="inner">
+      <div class="kicker reveal" style="--d:0">عرض للمستثمرين</div>
+      <h1 class="reveal" style="--d:1">النظام القانوني الذكي</h1>
+      <p class="lead reveal" style="--d:2;margin-top:26px">منصة تربط معاملات البنوك بالمحاكم، وتُعدّ الطلب للمحكمة بقراءة ذكية للمستندات.</p>
+    </div>` },
+  { nav:'النطاق', html:`
+    <div class="inner">
+      <div class="kicker reveal" style="--d:0">النطاق</div>
+      <h2 class="reveal" style="--d:1">معاملات من البنك إلى المحكمة، في نظام واحد.</h2>
+      <div class="scope reveal" style="--d:2">
+        <div class="row"><span>المعاملات بين البنوك والمحاكم</span><i class="dot"></i></div>
+        <div class="row"><span>مصمم للمؤسسات، لا للأفراد</span><i class="dot"></i></div>
+        <div class="row"><span>قابل للتطوير بخدمات إضافية لاحقًا</span><i class="dot"></i></div>
+      </div>
+    </div>` },
+  { nav:'الخدمات الحالية', html:`
+    <div class="inner">
+      <div class="kicker reveal" style="--d:0">الخدمات الحالية</div>
+      <h2 class="reveal" style="--d:1">خمس خدمات في النظام اليوم.</h2>
+      <div class="grid g5 reveal" style="--d:2">
+        <div class="item"><span class="idx">01</span><h3>الإذن بالبيع</h3><p>طلب الإذن بالبيع وتسليم المركبة.</p></div>
+        <div class="item"><span class="idx">02</span><h3>الحجز التحفظي</h3><p>طلب توقيع الحجز التحفظي.</p></div>
+        <div class="item"><span class="idx">03</span><h3>الإحالة للمزاد</h3><p>طلب إحالة للمزاد للتنفيذ بالبيع.</p></div>
+        <div class="item"><span class="idx">04</span><h3>تنفيذ الشيكات</h3><p>تنفيذ الشيكات عبر النظام.</p></div>
+        <div class="item"><span class="idx">05</span><h3>التحقق من البيانات</h3><p>استعلام عن صحة البيانات قبل الحجز.</p></div>
+      </div>
+    </div>` },
+  { nav:'كيف يعمل', html:`
+    <div class="inner">
+      <div class="kicker reveal" style="--d:0">كيف يعمل</div>
+      <h2 class="reveal" style="--d:1">ارفع المستند، ويُعدّ النظام الطلب للمحكمة.</h2>
+      <div class="flow reveal" style="--d:2">
+        <div class="box"><span class="idx" style="color:var(--accent-2);font-weight:600;font-size:15px;display:block;margin-bottom:10px">01</span><h3>ارفع المستند</h3><p>الهوية أو الشيك أو المستند المطلوب.</p></div>
+        <div class="box"><span class="idx" style="color:var(--accent-2);font-weight:600;font-size:15px;display:block;margin-bottom:10px">02</span><h3>يقرأ الذكاء الاصطناعي</h3><p>يستخرج البيانات ويملأ النموذج تلقائيًا.</p></div>
+        <div class="box"><span class="idx" style="color:var(--accent-2);font-weight:600;font-size:15px;display:block;margin-bottom:10px">03</span><h3>يُعدّ الطلب للمحكمة</h3><p>يُجهَّز الطلب للمراجعة القضائية، ويتابع المستخدم حالته.</p></div>
+      </div>
+    </div>` },
+  { nav:'التكامل مع SAP', html:`
+    <div class="inner">
+      <div class="kicker reveal" style="--d:0">التكامل</div>
+      <h2 class="reveal" style="--d:1">يعمل النظام مع SAP القائم لدى المؤسسة.</h2>
+      <p class="reveal" style="--d:2">يُربط النظام بنظام SAP الموجود لدى المؤسسة، دون استبدال الأنظمة القائمة.</p>
+      <div class="split reveal" style="--d:3">
+        <div class="panel"><div class="label">المؤسسة</div><h3>نظام SAP الحالي</h3><p>يبقى كما هو، ويستقبل المعاملات المنجزة عبر النظام.</p></div>
+        <div class="panel"><div class="label">النظام القانوني الذكي</div><h3>طبقة الخدمات القضائية</h3><p>يُنجز الطلبات ويقرأ المستندات ويرسل المعاملات إلى المحكمة.</p></div>
+      </div>
+    </div>` },
+  { nav:'نموذج الإيرادات', html:`
+    <div class="inner">
+      <div class="kicker reveal" style="--d:0">نموذج الإيرادات</div>
+      <div class="figure reveal" style="--d:1">15%</div>
+      <div class="figure-label reveal" style="--d:2">رسوم على كل معاملة تمر عبر النظام</div>
+      <p class="reveal" style="--d:3;margin-top:26px">تُضاف الرسوم على جميع المعاملات المنجزة عبر النظام.</p>
+    </div>` },
+  { nav:'دور الشريك', html:`
+    <div class="inner">
+      <div class="kicker reveal" style="--d:0">دور الشريك</div>
+      <h2 class="reveal" style="--d:1">تعريف النظام لدى رؤساء المحاكم المعنية.</h2>
+      <div class="grid g2 reveal" style="--d:2">
+        <div class="item"><span class="idx">01</span><h3>التعريف</h3><p>تقديم النظام لرؤساء المحاكم المعنية.</p></div>
+        <div class="item"><span class="idx">02</span><h3>الربط</h3><p>ربط النظام بالأنظمة القائمة لدى المحاكم والبنوك.</p></div>
+      </div>
+    </div>` },
+  { nav:'الامتثال', html:`
+    <div class="inner">
+      <div class="kicker reveal" style="--d:0">الامتثال</div>
+      <h2 class="reveal" style="--d:1">المراقبة والتسجيل جزء من النظام.</h2>
+      <div class="grid g2 reveal" style="--d:2">
+        <div class="item"><span class="idx">01</span><h3>تسجيل النشاط</h3><p>يُسجَّل النشاط ويُراقَب لأغراض الامتثال التنظيمي.</p></div>
+        <div class="item"><span class="idx">02</span><h3>وصول مقيَّد</h3><p>الوصول للمستخدمين المصرَّح لهم فقط.</p></div>
+      </div>
+    </div>` },
+  { nav:'التطوير المستقبلي', html:`
+    <div class="inner">
+      <div class="kicker reveal" style="--d:0">التطوير المستقبلي</div>
+      <h2 class="reveal" style="--d:1">النظام مصمم للتوسع.</h2>
+      <div class="grid g3 reveal" style="--d:2">
+        <div class="item"><span class="idx">01</span><h3>أنواع معاملات جديدة</h3><p>إضافة خدمات جديدة بين البنوك والمحاكم.</p></div>
+        <div class="item"><span class="idx">02</span><h3>جهات إضافية</h3><p>ربط جهات أخرى ضمن المسار نفسه.</p></div>
+        <div class="item"><span class="idx">03</span><h3>قراءة أدق للمستندات</h3><p>تحسين استخراج البيانات من المستندات.</p></div>
+      </div>
+    </div>` },
+  { nav:'الخطوة التالية', html:`
+    <div class="inner">
+      <div class="kicker reveal" style="--d:0">الخطوة التالية</div>
+      <h2 class="reveal" style="--d:1">جلسة تعريفية لتحديد نطاق الربط مع المحاكم.</h2>
+      <p class="lead reveal" style="--d:2">نبدأ بتعريف رؤساء المحاكم بالنظام، ثم نحدد خطة الربط مع أنظمة المؤسسة.</p>
+    </div>` }
+];
+
+/* ---------- Engine ---------- */
+const stage = document.getElementById('stage');
+const $ = id => document.getElementById(id);
+let current = 0;
+let lastDir = 1;
+
+function build(){
+  stage.innerHTML = '';
+  SLIDES.forEach((s, i) => {
+    const sec = document.createElement('section');
+    sec.className = 'slide';
+    sec.setAttribute('aria-label', (i + 1) + ' / ' + SLIDES.length + ': ' + s.nav);
+    sec.innerHTML = s.html;
+    stage.appendChild(sec);
+  });
+  const list = $('indexList');
+  list.innerHTML = '';
+  SLIDES.forEach((s, i) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.innerHTML = '<span class="n">' + String(i + 1).padStart(2, '0') + '</span><span>' + s.nav + '</span>';
+    b.addEventListener('click', () => { go(i); closeIndex(); });
+    li.appendChild(b);
+    list.appendChild(li);
+  });
+}
+
+function countUp(el){
+  const to = parseInt(el.dataset.to, 10);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = to.toLocaleString('en-US'); return; }
+  const start = performance.now(), dur = 1400;
+  const step = now => {
+    const t = Math.min(1, (now - start) / dur);
+    el.textContent = Math.round(to * (1 - Math.pow(1 - t, 3))).toLocaleString('en-US');
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function fitActive(){
+  const s = stage.querySelector('.slide.active:not(.leaving)');
+  if (!s) return;
+  const inner = s.querySelector('.inner');
+  if (!inner) return;
+  inner.style.transform = '';
+  if (!matchMedia('(min-width:721px)').matches) return;
+  const cs = getComputedStyle(s);
+  const avail = s.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const need = inner.offsetHeight;
+  if (need > avail) {
+    inner.style.transformOrigin = 'top center';
+    inner.style.transform = 'scale(' + Math.max(0.5, avail / need).toFixed(3) + ')';
+  }
+}
+window.addEventListener('resize', fitActive);
+
+function render(){
+  const sections = [...stage.querySelectorAll('.slide')];
+  sections.forEach((s, i) => {
+    if (i === current) {
+      clearTimeout(s._outT);
+      s.classList.remove('leaving');
+      if (!s.classList.contains('active')) {
+        s.style.setProperty('--sx', lastDir);
+        s.classList.add('active', 'entering');
+        clearTimeout(s._inT);
+        s._inT = setTimeout(() => s.classList.remove('entering'), 1100);
+      }
+      s.querySelectorAll('.count').forEach(countUp);
+    } else if (s.classList.contains('active') && !s.classList.contains('leaving')) {
+      s.classList.remove('entering');
+      s.style.setProperty('--sx', lastDir);
+      s.classList.add('leaving');
+      s._outT = setTimeout(() => s.classList.remove('active', 'leaving'), 460);
+    }
+  });
+  stage.classList.remove('sweep'); void stage.offsetWidth; stage.classList.add('sweep');
+  $('counter').textContent = (current + 1) + ' / ' + SLIDES.length;
+  $('prev').disabled = current === 0;
+  $('next').disabled = current === SLIDES.length - 1;
+  $('bar').style.width = ((current + 1) / SLIDES.length * 100) + '%';
+  document.querySelectorAll('#indexList button').forEach((b, i) => b.classList.toggle('current', i === current));
+  history.replaceState(null, '', '#' + (current + 1));
+  fitActive();
+}
+
+function go(i){
+  const target = Math.max(0, Math.min(SLIDES.length - 1, i));
+  if (target !== current) lastDir = target > current ? 1 : -1;
+  current = target;
+  render();
+}
+function step(dir){ go(current + dir); }
+
+function openIndex(){ $('index').classList.add('open'); $('scrim').classList.add('open'); $('openIndex').setAttribute('aria-expanded','true'); }
+function closeIndex(){ $('index').classList.remove('open'); $('scrim').classList.remove('open'); $('openIndex').setAttribute('aria-expanded','false'); }
+
+/* Arabic reads right to left: forward is leftwards (left arrow, swipe left, the next button on the left) */
+$('next').addEventListener('click', () => step(1));
+$('prev').addEventListener('click', () => step(-1));
+$('openIndex').addEventListener('click', openIndex);
+$('closeIndex').addEventListener('click', closeIndex);
+$('scrim').addEventListener('click', closeIndex);
+$('printBtn').addEventListener('click', () => window.print());
+
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea')) return;
+  if (e.key === 'Escape') { closeIndex(); return; }
+  if ($('index').classList.contains('open')) return;
+  if (e.key === 'ArrowLeft' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); step(1); }
+  else if (e.key === 'ArrowRight' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(SLIDES.length - 1);
+  else if (e.key.toLowerCase() === 'i') openIndex();
+});
+
+let touchX = null, touchY = null;
+stage.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+stage.addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  const dy = e.changedTouches[0].clientY - touchY;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+  touchX = null;
+}, { passive: true });
+
+window.addEventListener('hashchange', () => {
+  const n = parseInt(location.hash.slice(1), 10);
+  if (!isNaN(n)) go(n - 1);
+});
+
+build();
+const startN = parseInt(location.hash.slice(1), 10);
+current = !isNaN(startN) && startN >= 1 && startN <= SLIDES.length ? startN - 1 : 0;
+render();
+</script>
+</body>
+</html>
