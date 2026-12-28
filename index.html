@@ -91,6 +91,7 @@
   .controls button:hover,.controls button:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
   .controls button:disabled{opacity:.35;cursor:default}
   .counter{font-size:15px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .counter{direction:ltr;unicode-bidi:isolate}
 
   .index{position:fixed;z-index:20;top:0;bottom:0;inset-inline-start:0;width:min(400px,92vw);background:var(--bg);border-inline-end:1px solid var(--rule);padding:clamp(20px,3vw,30px);transform:translate3d(105%,0,0);transition:transform .45s var(--ease);overflow:auto;padding-top:calc(20px + env(safe-area-inset-top))}
   html[dir="rtl"] .index{transform:translate3d(105%,0,0)}
