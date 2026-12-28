@@ -163,6 +163,7 @@
     <button id="openIndex" aria-controls="index" aria-expanded="false">الفهرس</button>
     <span class="brand">النظام القانوني الذكي</span>
     <div class="tools">
+      <button id="modeBtn" aria-label="تبديل بين الوضع الفاتح والداكن"></button>
       <button id="printBtn" class="hide-sm">حفظ كملف PDF</button>
     </div>
   </header>
@@ -406,6 +407,13 @@ window.addEventListener('hashchange', () => {
   if (!isNaN(n)) go(n - 1);
 });
 
+const modeBtn = document.getElementById('modeBtn');
+const onDark = /\/dark\/?(index\.html)?$/.test(location.pathname);
+modeBtn.textContent = onDark ? 'الوضع الفاتح' : 'الوضع الداكن';
+modeBtn.addEventListener('click', () => {
+  const target = onDark ? '../' : 'dark/';
+  location.href = target + location.search + location.hash;
+});
 build();
 const startN = parseInt(location.hash.slice(1), 10);
 current = !isNaN(startN) && startN >= 1 && startN <= SLIDES.length ? startN - 1 : 0;
