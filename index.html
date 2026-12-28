@@ -408,7 +408,7 @@ window.addEventListener('hashchange', () => {
 
 const modeBtn = document.getElementById('modeBtn');
 const onDark = /\/dark\/?(index\.html)?$/.test(location.pathname);
-modeBtn.textContent = onDark ? 'الوضع الفاتح' : 'الوضع الداكن';
+modeBtn.textContent = onDark ? '☀' : '☾';
 modeBtn.addEventListener('click', () => {
   const target = onDark ? '../' : 'dark/';
   location.href = target + location.search + location.hash;
